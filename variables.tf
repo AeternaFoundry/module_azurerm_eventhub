@@ -57,6 +57,30 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.eventhubs : (
+        can(regex("^[a-zA-Z0-9]([-._a-zA-Z0-9]{0,254}[a-zA-Z0-9])?$", v.name))
+      )
+    ])
+    error_message = "The event hub name can contain only letters, numbers, periods (.), hyphens (-),and underscores (_), up to 256 characters, and it must begin and end with a letter or number."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.eventhubs : (
+        v.retention_description == null || (contains(["Compact", "Delete"], v.retention_description.cleanup_policy))
+      )
+    ])
+    error_message = "must be one of: Compact, Delete"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.eventhubs : (
+        v.capture_description == null || (contains(["Avro", "AvroDeflate"], v.capture_description.encoding))
+      )
+    ])
+    error_message = "must be one of: Avro, AvroDeflate"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.eventhubs : (
         v.capture_description == null || (v.capture_description.interval_in_seconds == null || (v.capture_description.interval_in_seconds >= 60 && v.capture_description.interval_in_seconds <= 900))
       )
     ])
@@ -78,6 +102,22 @@ EOT
     ])
     error_message = "must be one of: EventHubArchive.AzureBlockBlob"
   }
-  # Note: 14 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.eventhubs : (
+        v.capture_description == null || (v.capture_description.destination.storage_authentication_type == null || (contains(["StorageSAS", "SystemAssigned", "UserAssigned"], v.capture_description.destination.storage_authentication_type)))
+      )
+    ])
+    error_message = "must be one of: StorageSAS, SystemAssigned, UserAssigned"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.eventhubs : (
+        v.status == null || (contains(["Active", "Disabled", "SendDisabled"], v.status))
+      )
+    ])
+    error_message = "must be one of: Active, Disabled, SendDisabled"
+  }
+  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
