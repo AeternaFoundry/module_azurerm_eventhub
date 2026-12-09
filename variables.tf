@@ -25,6 +25,11 @@ Optional:
         - cleanup_policy (required)
         - retention_time_in_hours (optional)
         - tombstone_retention_time_in_hours (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -52,6 +57,12 @@ EOT
       cleanup_policy                    = string
       retention_time_in_hours           = optional(number)
       tombstone_retention_time_in_hours = optional(number)
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
   }))
   validation {

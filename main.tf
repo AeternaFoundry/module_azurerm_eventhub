@@ -34,5 +34,15 @@ resource "azurerm_eventhub" "eventhubs" {
       tombstone_retention_time_in_hours = retention_description.value.tombstone_retention_time_in_hours
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
