@@ -76,10 +76,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.eventhubs : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.namespace_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.eventhubs : (
         v.retention_description == null || (contains(["Compact", "Delete"], v.retention_description.cleanup_policy))
       )
     ])
-    error_message = "must be one of: Compact, Delete"
+    error_message = "must be one of: \"Compact\", \"Delete\""
   }
   validation {
     condition = alltrue([
@@ -87,7 +95,7 @@ EOT
         v.capture_description == null || (contains(["Avro", "AvroDeflate"], v.capture_description.encoding))
       )
     ])
-    error_message = "must be one of: Avro, AvroDeflate"
+    error_message = "must be one of: \"Avro\", \"AvroDeflate\""
   }
   validation {
     condition = alltrue([
@@ -111,7 +119,15 @@ EOT
         v.capture_description == null || (contains(["EventHubArchive.AzureBlockBlob"], v.capture_description.destination.name))
       )
     ])
-    error_message = "must be one of: EventHubArchive.AzureBlockBlob"
+    error_message = "must be one of: \"EventHubArchive.AzureBlockBlob\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.eventhubs : (
+        v.capture_description == null || (can(regex("^(/[^/]+/[^/]+)+$", v.capture_description.destination.storage_account_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -119,7 +135,15 @@ EOT
         v.capture_description == null || (v.capture_description.destination.storage_authentication_type == null || (contains(["StorageSAS", "SystemAssigned", "UserAssigned"], v.capture_description.destination.storage_authentication_type)))
       )
     ])
-    error_message = "must be one of: StorageSAS, SystemAssigned, UserAssigned"
+    error_message = "must be one of: \"StorageSAS\", \"SystemAssigned\", \"UserAssigned\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.eventhubs : (
+        v.capture_description == null || (v.capture_description.destination.storage_authentication_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.capture_description.destination.storage_authentication_id))))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -127,8 +151,8 @@ EOT
         v.status == null || (contains(["Active", "Disabled", "SendDisabled"], v.status))
       )
     ])
-    error_message = "must be one of: Active, Disabled, SendDisabled"
+    error_message = "must be one of: \"Active\", \"Disabled\", \"SendDisabled\""
   }
-  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
